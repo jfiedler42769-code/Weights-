@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Strong 12">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Strong 12</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--muted:#6b7280;--accent:#7c3aed;--accent2:#ec4899;--line:#e5e7eb;--good:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:540px;margin:auto;min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 15px calc(88px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(135deg,#111827,#4c1d95 62%,#be185d);color:#fff;border-radius:26px;padding:22px;box-shadow:0 16px 36px rgba(17,24,39,.22)}
+.hero h1{margin:0;font-size:29px;line-height:1.05}.hero p{margin:8px 0 0;color:#ede9fe}
+.bar{height:10px;background:#ffffff30;border-radius:99px;overflow:hidden;margin-top:18px}.bar>div{height:100%;background:linear-gradient(90deg,#c4b5fd,#f9a8d4);width:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.small{font-size:13px;color:var(--muted)}.hero .small{color:#f5f3ff}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 5px 20px rgba(17,24,39,.06)}
+.section{font-size:18px;margin:22px 3px 8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{border:0;border-radius:13px;padding:11px 2px;background:#e5e7eb;font-weight:800;color:var(--ink)}.day.active{background:var(--accent);color:#fff}
+.exercise{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}
+.check{width:25px;height:25px;accent-color:var(--good)}.name{font-weight:800}.detail{font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}
+.timer{border:0;background:#ede9fe;color:#5b21b6;border-radius:10px;padding:8px;font-weight:800;min-width:50px}
+textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:11px;font:inherit;min-height:70px;resize:vertical}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--card);border-radius:17px;padding:14px}.metric label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.metric input{width:100%;border:0;background:transparent;font-size:20px;font-weight:800;outline:0;color:var(--ink)}
+.nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(540px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:10}.nav button{border:0;background:transparent;padding:10px;color:var(--muted);font-weight:800}.nav button.active{color:var(--accent)}
+.page{display:none}.page.active{display:block}.timerOverlay{display:none;position:fixed;inset:0;background:#111827ed;color:white;z-index:20;align-items:center;justify-content:center;text-align:center;padding:24px}.timerOverlay.show{display:flex}.timerNum{font-size:88px;font-weight:900}.timerOverlay button{border:0;border-radius:13px;padding:12px 17px;margin:4px;font-weight:800}
+.reset{border:0;background:#fee2e2;color:#991b1b;border-radius:12px;padding:12px;font-weight:800;width:100%}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#161d2e;--ink:#f8fafc;--muted:#a7b0c0;--line:#2a3449}.day{background:#222c40}.nav{background:#111827ed}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="workoutPage" class="page active">
+  <div class="hero">
+    <h1>Strong 12</h1><p>12-week strength + mobility plan</p>
+    <div class="bar"><div id="overallBar"></div></div>
+    <div class="row small" style="margin-top:8px"><span id="overallText">0% complete</span><span id="weekText">Week 1 of 12</span></div>
+  </div>
+  <h3 class="section">Training week</h3>
+  <div class="card">
+    <input id="week" type="range" min="1" max="12" value="1" style="width:100%">
+    <div class="row small"><span>Week 1</span><span id="phaseText">Phase 1</span><span>Week 12</span></div>
+  </div>
+  <h3 class="section">Choose a day</h3>
+  <div class="days">
+    <button class="day" data-day="mon">M</button><button class="day" data-day="tue">T</button><button class="day" data-day="wed">W</button>
+    <button class="day" data-day="thu">T</button><button class="day" data-day="fri">F</button><button class="day" data-day="sat">S</button><button class="day" data-day="sun">S</button>
+  </div>
+  <div class="card" id="workoutCard"></div>
+</section>
+
+<section id="habitsPage" class="page">
+  <div class="hero"><h1>Daily Habits</h1><p>Support the work you do in the gym.</p></div>
+  <h3 class="section">Today</h3>
+  <div class="metrics">
+    <div class="metric"><label>Protein • goal 110–140 g</label><input id="protein" type="number" placeholder="0"></div>
+    <div class="metric"><label>Water • goal 80–100 oz</label><input id="water" type="number" placeholder="0"></div>
+    <div class="metric"><label>Steps • goal 8k–10k</label><input id="steps" type="number" placeholder="0"></div>
+    <div class="metric"><label>Sleep • goal 7+ hours</label><input id="sleep" type="number" step=".1" placeholder="0"></div>
+  </div>
+  <div class="card"><b>Intensity target: 8/10</b><p class="small">Work should feel challenging but controlled. Add weight when form is excellent and the prescribed repetitions feel easy.</p></div>
+  <div class="card"><b>Exercise focus</b><p class="small">Intervals and carries • Rows and pulldowns • Hip thrusts and Romanian deadlifts</p></div>
+</section>
+
+<section id="progressPage" class="page">
+  <div class="hero"><h1>Your Progress</h1><p>Saved privately on this device.</p></div>
+  <div class="card"><h3 style="margin-top:0">Weekly completion</h3><div id="summary"></div></div>
+  <div class="card"><b>Phase 2 and 3 progression</b><p class="small">Increase weight 5–10%, reduce rest to 30–45 seconds, and use supersets or circuits for higher density and volume.</p></div>
+  <button class="reset" id="reset">Reset all app data</button>
+</section>
+</div>
+
+<div class="nav">
+  <button class="active" data-page="workoutPage">Workout</button>
+  <button data-page="habitsPage">Habits</button>
+  <button data-page="progressPage">Progress</button>
+</div>
+
+<div class="timerOverlay" id="timerOverlay">
+  <div><div style="font-weight:800">REST TIMER</div><div class="timerNum" id="timerNum">60</div>
+  <div><button id="minus">−15 sec</button><button id="close">Close</button><button id="plus">+15 sec</button></div></div>
+</div>
+
+<script>
+const workouts = {"mon": {"label": "Monday", "title": "Lower Body + Glutes", "items": [["Warm-Up", "Incline walk 5 min • Walking lunges 10/leg • Glute bridges 15 • Band walks 15", 0], ["DB / Trap Deadlift", "4 × 8 • 75–85 lb", 90], ["Leg Press", "3 × 12 • Moderate", 60], ["DB Romanian Deadlift", "3 × 10 • 25 lb", 60], ["Cable Pull Through", "3 × 12 • Moderate", 45], ["Hip Thrust / Lunges", "3 × 12 / 2 × 20", 60], ["Core Finisher", "Dead bugs 12/side • Plank 45 sec • Farmer carry 40 yd • Stairs 10 min", 0]]}, "tue": {"label": "Tuesday", "title": "Upper Body + Conditioning", "items": [["Chest Press Machine", "4 × 10 • 60–70 lb", 60], ["Assisted Pull-Ups", "3 × 8–10", 60], ["Seated Cable Row", "3 × 12 • Moderate", 45], ["DB Shoulder Press", "3 × 10 • 12–15 lb", 60], ["Lat Pulldown / Face Pull", "3 × 12 / 15", 45], ["Curls / Pushdowns", "3 × 12", 30], ["Rowing Pyramid", "1 min moderate / 30 sec hard × 6", 0]]}, "wed": {"label": "Wednesday", "title": "Mobility + Agility", "items": [["World’s Greatest Stretch", "5 per side", 0], ["Hip Flexor Stretch", "45 sec", 0], ["Thoracic Rotations", "10 reps", 0], ["Cat-Cow", "10 reps", 0], ["Deep Squat Hold", "45 sec", 0], ["Shoulder Mobility", "2 min", 0], ["Agility Ladder", "1 min", 0], ["Side Shuffles", "30 sec", 0], ["Hurdle Stepovers", "30 sec", 0], ["Med Ball Slams", "12 reps", 0], ["Battle Ropes", "30 sec", 0], ["Recovery Cardio", "30–40 min steady bike, walk, or elliptical", 0]]}, "thu": {"label": "Thursday", "title": "Lower Sculpt + Stability", "items": [["Goblet Squat", "4 × 12 • Moderate", 60], ["Step-Ups / Single-Leg RDL", "3 × 10 • 15 lb", 45], ["Cable Kickbacks", "3 × 15 • Moderate", 30], ["Curl / Abductor Machine", "3 × 12 / 15", 45], ["Sled / Treadmill Push", "5 rounds", 60], ["Core Finisher", "Bird dogs 10 each • Side plank 30 sec • Bear plank shoulder taps 12/side", 0]]}, "fri": {"label": "Friday", "title": "Upper Body + Core + Intervals", "items": [["Incline DB Press", "4 × 10 • 25 lb", 60], ["Chest-Supported Row", "4 × 10 • Moderate", 60], ["Push-Ups / Flys", "3 × AMRAP / 15", 45], ["Incline Curls / Pushdowns", "3 × 12 • 15 lb", 30], ["Core Circuit", "Knee raises 12 • Russian twists 20 • Shoulder taps 20 • Reverse crunches 15", 0], ["Elliptical Intervals", "45 sec hard / 75 sec easy × 10", 0]]}, "sat": {"label": "Saturday", "title": "Active Fun", "items": [["Choose Something Fun", "Walk, hike, bike, swim, dance, pickleball, or another activity", 0], ["Suggested Duration", "30–60 minutes at a comfortable effort", 0]]}, "sun": {"label": "Sunday", "title": "Rest + Mobility", "items": [["Recovery", "Rest, gentle walking, and easy mobility as needed", 0], ["Weekly Check-In", "Review energy, soreness, completed workouts, and next week’s goals", 0]]}};
+const days = ["mon","tue","wed","thu","fri","sat","sun"];
+let state = JSON.parse(localStorage.getItem("strong12clean") || "{}");
+state.week ||= 1; state.day ||= days[(new Date().getDay()+6)%7]; state.done ||= {}; state.notes ||= {}; state.habits ||= {};
+const save=()=>{localStorage.setItem("strong12clean",JSON.stringify(state));updateProgress()};
+const phase=w=>w<=4?1:w<=8?2:3;
+
+function render(){
+ document.querySelectorAll(".day").forEach(b=>b.classList.toggle("active",b.dataset.day===state.day));
+ document.getElementById("week").value=state.week;
+ document.getElementById("weekText").textContent=`Week ${state.week} of 12`;
+ document.getElementById("phaseText").textContent=`Phase ${phase(state.week)}`;
+ const w=workouts[state.day], key=`w${state.week}-${state.day}`;
+ let h=`<div class="row"><div><div class="small">${w.label}</div><h2 style="margin:3px 0 8px">${w.title}</h2></div><b style="color:var(--accent)">Phase ${phase(state.week)}</b></div>`;
+ w.items.forEach((e,i)=>{const id=`${key}-${i}`;h+=`<div class="exercise"><input class="check" type="checkbox" data-id="${id}" ${state.done[id]?"checked":""}><div><div class="name">${e[0]}</div><div class="detail">${e[1]}</div></div>${e[2]?`<button class="timer" data-sec="${e[2]}">${e[2]}s</button>`:""}</div>`});
+ h+=`<textarea id="notes" placeholder="Workout notes, weights used, or how you felt...">${state.notes[key]||""}</textarea>`;
+ document.getElementById("workoutCard").innerHTML=h;
+ document.querySelectorAll(".check").forEach(c=>c.onchange=()=>{state.done[c.dataset.id]=c.checked;save();render()});
+ document.querySelectorAll(".timer").forEach(b=>b.onclick=()=>startTimer(+b.dataset.sec));
+ document.getElementById("notes").oninput=e=>{state.notes[key]=e.target.value;save()};
+ updateProgress();
+}
+
+function updateProgress(){
+ let total=0,done=0,summary="";
+ for(let wk=1;wk<=12;wk++){let wt=0,wd=0;for(const d of days)workouts[d].items.forEach((_,i)=>{total++;wt++;if(state.done[`w${wk}-${d}-${i}`]){done++;wd++}});summary+=`<p><b>Week ${wk}</b> — ${Math.round(wd/wt*100)}%</p>`}
+ const pct=Math.round(done/total*100);
+ document.getElementById("overallBar").style.width=pct+"%";
+ document.getElementById("overallText").textContent=pct+"% complete";
+ document.getElementById("summary").innerHTML=summary;
+}
+
+document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{state.day=b.dataset.day;save();render()});
+document.getElementById("week").oninput=e=>{state.week=+e.target.value;save();render()};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page));document.querySelectorAll(".nav button").forEach(n=>n.classList.toggle("active",n===b));if(b.dataset.page==="progressPage")updateProgress()});
+["protein","water","steps","sleep"].forEach(id=>{const el=document.getElementById(id);el.value=state.habits[id]||"";el.oninput=e=>{state.habits[id]=e.target.value;save()}});
+let timer,remaining=0;function startTimer(sec){remaining=sec;document.getElementById("timerOverlay").classList.add("show");tick();clearInterval(timer);timer=setInterval(()=>{remaining--;tick();if(remaining<=0){clearInterval(timer);navigator.vibrate?.([200,100,200])}},1000)}function tick(){document.getElementById("timerNum").textContent=Math.max(0,remaining)}document.getElementById("close").onclick=()=>{clearInterval(timer);document.getElementById("timerOverlay").classList.remove("show")};document.getElementById("minus").onclick=()=>{remaining=Math.max(0,remaining-15);tick()};document.getElementById("plus").onclick=()=>{remaining+=15;tick()};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset all workout and habit data?")){localStorage.removeItem("strong12clean");location.reload()}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js");
+render();
+</script>
+</body></html>

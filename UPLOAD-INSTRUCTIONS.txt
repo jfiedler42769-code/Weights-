@@ -1,0 +1,25 @@
+STRONG 12 — GITHUB PAGES UPLOAD INSTRUCTIONS
+
+IMPORTANT:
+Upload the individual files inside this folder. Do not upload this ZIP file itself.
+
+1. In your Strong-12 GitHub repository, delete the old files whose names contain [1].
+2. Click Add file, then Upload files.
+3. Drag these six items into GitHub:
+   index.html
+   manifest.json
+   sw.js
+   icon-192.png
+   icon-512.png
+   .nojekyll
+
+4. Confirm the names appear exactly as shown above.
+5. Click Commit changes.
+6. Wait 1–3 minutes.
+7. Open:
+   https://jfiedler42769-code.github.io/Strong-12/
+
+On your iPhone:
+Open the address in Safari, tap Share, then Add to Home Screen.
+
+If Windows adds [1] to a filename before you upload it, delete the older duplicate from your Downloads folder first, then extract this ZIP again.
